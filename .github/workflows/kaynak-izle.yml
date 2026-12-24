@@ -1,0 +1,28 @@
+name: kaynak-izle
+on:
+  schedule:
+    - cron: "0 5 * * *"   # her gun 08:00 (Turkiye)
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  izle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/kaynak-izle.py
+        env:
+          BANKA_ADRESI: ${{ secrets.BANKA_ADRESI }}
+      - name: Bulgu varsa Issue ac
+        if: hashFiles('kaynak-izleme/rapor.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Kaynak izleme - inceleme gerekiyor" --body-file kaynak-izleme/rapor.md
+      - name: Durumu kaydet
+        run: |
+          git config user.name "kaynak-izleyici"
+          git config user.email "izleyici@users.noreply.github.com"
+          git add kaynak-izleme/durum.json
+          git diff --cached --quiet || (git commit -m "Kaynak izleme durumu" && git push)

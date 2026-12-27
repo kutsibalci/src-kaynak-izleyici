@@ -63,12 +63,16 @@ def maddeler(metin):
     return {k: hashlib.sha256(v.encode()).hexdigest()[:16] for k, v in parca.items()}
 
 
+# Bankada kaynağı yazılı kayıt türleri: rapordaki adı
+TURLER = {"questions": "soru", "imageQuestions": "levha sorusu", "coach": "koç kaydı", "facts": "kısa bilgi"}
+
+
 def banka():
-    return json.loads(cek(YAYIN))["questions"]
+    return json.loads(cek(YAYIN))
 
 
 def etkilenen(sorular, ifade, degisen):
-    """Değişen maddelere dayanan, geri çekilmemiş soruların kimlikleri."""
+    """Değişen maddelere dayanan, geri çekilmemiş kayıtların kimlikleri."""
     ids = []
     for q in sorular:
         kaynak = str(q.get("source", ""))
@@ -103,9 +107,11 @@ def main():
         print(f"{ad}: {len(metin)} karakter, {len(yeni)} parça")
         if isinstance(eski, dict) and eski != yeni:
             degisen = [k for k in {**eski, **yeni} if eski.get(k) != yeni.get(k)]
-            ids = etkilenen(banka(), ifade, degisen)
+            b = banka()
+            etki = {a: etkilenen(b.get(k, []), ifade, degisen) for k, a in TURLER.items()}
+            ozet = "; ".join(f"{len(i)} {a}: {', '.join(i)}" for a, i in etki.items() if i)
             bulgu.append(f"**{ad}** değişti. Madde: {', '.join(degisen)}. "
-                         f"Bu maddelere dayanan {len(ids)} soru: {', '.join(ids) or 'yok'}. "
+                         f"Bu maddelere dayanan kayıtlar: {ozet or 'yok'}. "
                          f"[Metni aç](https://www.mevzuat.gov.tr/mevzuat?{soru})")
 
     try:

@@ -26,7 +26,8 @@ MEVZUAT = [
 ]
 ANAHTAR = ["karayolu", "karayolları", "trafik", "taşıma", "sürücü", "kurye",
            "tehlikeli mad", "ehliyet", "iş kanunu", "yetki belgesi",
-           "mesleki yeterlilik", "takograf", "nakliyat", "çalışma süre", "kargo"]
+           "mesleki yeterlilik", "takograf", "nakliyat", "çalışma süre", "kargo",
+           "ulaştırma hizmetleri"]
 HARF = "A-ZÇĞİÖŞÜ"
 MADDE = re.compile(rf"((?:ek |geçici )?madde)\s+(\d+(?:/[{HARF}])?)\s*[-–—]", re.I)
 
